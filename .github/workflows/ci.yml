@@ -91,16 +91,24 @@ jobs:
       # 15 minutes. So: 5 minutes per attempt and one more attempt (the install only; the tests are never retried).
       # timeout stops Maven but not the apt-get it started as root, which keeps the package lock and made the second
       # attempt fail at once; so stop what is left, wait for dpkg to finish and repair before trying again
+      # Maven Central can also answer 429 (too many requests) for the exec plugin. That fails within seconds, and on
+      # 2026-12-26 a second attempt half a minute later got the same answer. So quick failures wait longer each time
+      # and get up to 4 attempts; none starts after 7 minutes, which still means 2 attempts when the mirror stalls
       - name: Install the Playwright browser and its system libraries
         if: ${{ matrix.engine == 'playwright' }}
         run: |
           ./mvnw -B -q test-compile
-          for attempt in 1 2; do
+          SECONDS=0
+          for attempt in 1 2 3 4; do
             timeout 300 ./mvnw -B -q org.codehaus.mojo:exec-maven-plugin:3.7.0:java -Dexec.classpathScope=test               -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps ${{ matrix.browser }}" && exit 0
             echo "::warning::Browser install attempt $attempt failed or did not finish within 5 minutes"
             sudo pkill -x apt-get || true
             for i in $(seq 1 60); do pgrep -x 'apt-get|dpkg' > /dev/null || break; sleep 2; done
             sudo dpkg --configure -a
+            pause=$((attempt * 45))
+            if [ "$attempt" -eq 4 ] || [ $((SECONDS + pause)) -ge 420 ]; then break; fi
+            echo "Next attempt in $pause seconds"
+            sleep "$pause"
           done
           exit 1
       - name: UI tests
