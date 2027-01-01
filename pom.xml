@@ -22,10 +22,10 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <selenium.version>4.54.0</selenium.version>
-        <playwright.version>1.65.1</playwright.version>
-        <jackson.version>2.23.0</jackson.version>
-        <testng.version>7.12.0</testng.version>
+        <selenium.version>4.55.0</selenium.version>
+        <playwright.version>1.66.1</playwright.version>
+        <jackson.version>2.23.1</jackson.version>
+        <testng.version>7.13.0</testng.version>
         <assertj.version>3.27.7</assertj.version>
         <slf4j.version>2.0.20</slf4j.version>
         <!-- Which TestNG suite runs: all (default), core (unit + API, no browser) or ui -->
